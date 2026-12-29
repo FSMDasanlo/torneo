@@ -910,57 +910,6 @@ function handleRecordKnockoutResult(matchType, id) {
     }
 }
 
-// --- Lógica de la Galería ---
-let slideIndex = 0;
-
-function renderGallery(imageUrls = []) {
-    const slideContainer = document.querySelector('.carousel-slide');
-    if (!slideContainer) return;
-
-    if (imageUrls && imageUrls.length > 0) {
-        slideContainer.innerHTML = imageUrls.map(url => `
-            <div class="carousel-item">
-                <img src="${url}" alt="Foto del torneo">
-                <button class="btn-delete-img" title="Eliminar imagen"><i class="fas fa-trash-alt"></i></button>
-            </div>
-        `).join('');
-
-        // Añadir eventos a los nuevos botones de eliminar
-        slideContainer.querySelectorAll('.btn-delete-img').forEach((button, index) => {
-            button.onclick = async () => {
-                const imageUrlToDelete = imageUrls[index];
-                const confirmed = await showConfirm({
-                    title: 'Eliminar Imagen',
-                    message: '¿Estás seguro de que quieres eliminar esta imagen de la galería?',
-                    isDanger: true
-                });
-                if (confirmed) {
-                    deleteImage(imageUrlToDelete); // Lógica en app.js
-                }
-            };
-        });
-
-        showSlide(imageUrls.length - 1); // Mostrar la última imagen subida
-    } else {
-        slideContainer.innerHTML = '<p>Aún no hay imágenes en la galería. ¡Sube la primera!</p>';
-    }
-}
-
-function moveSlide(n) {
-    showSlide(slideIndex += n);
-}
-
-function showSlide(n) {
-    const slides = document.querySelectorAll('.carousel-slide .carousel-item');
-    if (slides.length === 0) return;
-
-    if (n >= slides.length) slideIndex = 0;
-    if (n < 0) slideIndex = slides.length - 1;
-
-    slides.forEach(slide => slide.style.display = 'none');
-    slides[slideIndex].style.display = 'block';
-}
-
 // --- Inicialización de Eventos ---
 document.addEventListener('DOMContentLoaded', () => {
     // Abrir la primera pestaña por defecto
@@ -975,20 +924,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('addSemiPairBtn').addEventListener('click', handleAddSemiPair);
     document.getElementById('addOpenPlayerBtn').addEventListener('click', handleAddOpenPlayer);
 
-    // --- Eventos para la galería ---
-    const uploadImagesBtn = document.getElementById('uploadImagesBtn');
-    const imageUploadInput = document.getElementById('imageUpload');
-    if (uploadImagesBtn) {
-        uploadImagesBtn.addEventListener('click', () => {
-            const files = imageUploadInput.files;
-            if (!files.length) {
-                showNotification('Por favor, selecciona al menos una imagen.', 'error');
-                return;
-            }
-            // La función uploadImages y la variable currentTournamentId están en app.js
-            uploadImages(files, currentTournamentId);
-        });
-    }
+    initializeGallery();
 
     // --- NUEVO: Eventos para el modal de edición ---
     // Cerrar cualquier modal al hacer clic en su respectiva X o fuera de él
@@ -1015,9 +951,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('generateFinalAndThirdPlaceBtn').addEventListener('click', handleGenerateFinals);
     document.getElementById('generateFifthPlaceBtn').addEventListener('click', handleGenerateFifthPlaceMatch);
     document.getElementById('generateSeventhPlaceBtn').addEventListener('click', handleGenerateSeventhPlaceMatch);
-
-    document.querySelector('.carousel-button.prev').addEventListener('click', () => moveSlide(-1));
-    document.querySelector('.carousel-button.next').addEventListener('click', () => moveSlide(1));
 
     const exportBtn = document.getElementById('exportPairBtn');
     if (exportBtn) exportBtn.addEventListener('click', exportPairHistoryToPDF);

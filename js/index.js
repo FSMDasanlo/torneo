@@ -78,6 +78,28 @@ async function createNewTournament() {
         showNotification('Por favor, introduce un nombre para el torneo.', 'error');
         return;
     }
+    if (document.getElementById('newTournamentType').value === 'pozo') {
+        const pairLimit = Number(document.getElementById('pozoPairLimit').value);
+        const courtCount = Number(document.getElementById('pozoCourtCount').value);
+        if (!Number.isSafeInteger(pairLimit) || pairLimit < 2 ||
+            !Number.isSafeInteger(courtCount) || courtCount < 1) {
+            showNotification('Indica al menos 2 parejas y 1 pista con números enteros.', 'error');
+            return;
+        }
+        try {
+            const newDocRef = await db.collection('tournaments').add({
+                name: tournamentName,
+                type: 'pozo',
+                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                pozo: { pairLimit, courtCount, pairs: [], rounds: [], finished: false }
+            });
+            window.location.href = `pozo.html?id=${newDocRef.id}`;
+        } catch (error) {
+            console.error('Error al crear el pozo:', error);
+            showNotification('No se pudo crear el torneo. Inténtalo de nuevo.', 'error');
+        }
+        return;
+    }
     // Crea un nuevo documento con un ID automático en la colección 'tournaments'
     const newDocRef = await db.collection('tournaments').add({
         name: tournamentName,
@@ -90,8 +112,8 @@ async function createNewTournament() {
     window.location.href = `torneo.html?id=${newDocRef.id}`;
 }
 
-function loadTournament(id) {
-    window.location.href = `torneo.html?id=${id}`;
+function loadTournament(id, type) {
+    window.location.href = `${type === 'pozo' ? 'pozo.html' : 'torneo.html'}?id=${id}`;
 }
 
 async function deleteTournament(id, name) {
@@ -150,6 +172,26 @@ async function performCopy() {
 
         const copyResults = (copyOption === 'full_copy');
 
+        if (originalData.type === 'pozo') {
+            const pozo = originalData.pozo;
+            if (!pozo || !Array.isArray(pozo.pairs) || !Array.isArray(pozo.rounds)) {
+                throw new Error('Los datos del pozo no son válidos.');
+            }
+            await db.collection('tournaments').add({
+                name: newName,
+                type: 'pozo',
+                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                pozo: {
+                    ...pozo,
+                    rounds: copyResults ? pozo.rounds : [],
+                    finished: copyResults ? pozo.finished : false
+                }
+            });
+            showNotification(`Torneo "${newName}" copiado con éxito.`, 'success');
+            document.getElementById('copyTournamentModal').style.display = 'none';
+            return;
+        }
+
         const newData = {
             name: newName.trim(),
             classificationMethod: originalData.classificationMethod || 'points',
@@ -193,6 +235,11 @@ function initializeTournamentList() {
     // NUEVO: Elementos para mostrar/ocultar el formulario de creación
     const showCreateBtn = document.getElementById('showCreateBtn');
     const createTournamentCard = document.getElementById('createTournamentCard');
+    const typeSelect = document.getElementById('newTournamentType');
+    typeSelect.addEventListener('change', () => {
+        document.getElementById('groupsSetup').hidden = typeSelect.value === 'pozo';
+        document.getElementById('pozoSetup').hidden = typeSelect.value !== 'pozo';
+    });
 
     // Asignar eventos a los elementos
     createBtn.onclick = createNewTournament;
@@ -233,7 +280,12 @@ function initializeTournamentList() {
             const escapedName = tournamentName.replace(/'/g, "\\'");
 
             let statusHtml = '';
-            if (tournament.finalMatch && tournament.finalMatch.winner) {
+            if (tournament.type === 'pozo') {
+                const pozo = tournament.pozo;
+                const label = pozo && pozo.finished ? 'Finalizado' : pozo && pozo.rounds && pozo.rounds.length ? 'En juego' : 'Próximamente';
+                const status = label === 'Finalizado' ? 'finished' : label === 'En juego' ? 'in-progress' : 'upcoming';
+                statusHtml = `<div class="tournament-status"><span>Pozo</span><span class="status-label ${status}">${label}</span></div>`;
+            } else if (tournament.finalMatch && tournament.finalMatch.winner) {
                 const final = tournament.finalMatch;
                 const winnerPair = final.a.id === final.winner ? final.a : final.b;
                 const runnerUpPair = final.a.id !== final.winner ? final.a : final.b;
@@ -247,7 +299,7 @@ function initializeTournamentList() {
             }
 
             tournamentsHTML += `
-                <div class="tournament-list-item" data-id="${doc.id}">
+                <div class="tournament-list-item" data-id="${doc.id}" data-type="${tournament.type === 'pozo' ? 'pozo' : 'groups'}">
                     <div class="tournament-info">
                         <div class="tournament-name">${tournamentName}</div>
                         <div class="tournament-date">Creado el: ${date}</div>
@@ -263,7 +315,7 @@ function initializeTournamentList() {
         listContainer.innerHTML = tournamentsHTML; // Asignar el HTML una sola vez
 
         // Añadir event listeners después de crear los elementos
-        listContainer.querySelectorAll('.tournament-list-item').forEach(item => item.addEventListener('click', () => loadTournament(item.dataset.id)));
+        listContainer.querySelectorAll('.tournament-list-item').forEach(item => item.addEventListener('click', () => loadTournament(item.dataset.id, item.dataset.type)));
         listContainer.querySelectorAll('.btn-copy-small').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); copyTournament(btn.dataset.id, btn.dataset.name); }));
         listContainer.querySelectorAll('.btn-delete-small').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); deleteTournament(btn.dataset.id, btn.dataset.name); }));
 

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Torneo Pozo</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="pozo.css">
+</head>
+<body>
+<main class="container">
+    <header>
+        <h1 id="tournamentTitle">Torneo Pozo</h1>
+        <p><a href="index.html">Volver a los torneos</a></p>
+        <p><a href="#pozoGallery">Galería</a></p>
+    </header>
+    <div id="pozoMessage" role="status" aria-live="polite"></div>
+    <div id="pozoContent"><p>Cargando torneo...</p></div>
+    <section id="pozoGallery" class="card" hidden>
+        <h2>Galería del Torneo</h2>
+        <div class="upload-section">
+            <label for="imageUpload">Seleccionar imágenes</label>
+            <input type="file" id="imageUpload" accept="image/*" multiple>
+            <button id="uploadImagesBtn" class="btn-primary">Subir Imágenes</button>
+            <div id="uploadProgressContainer" style="display: none;">
+                <label for="uploadProgress">Subiendo...</label>
+                <progress id="uploadProgress" value="0" max="100"></progress>
+            </div>
+            <p id="galleryMessage" role="status" aria-live="polite"></p>
+        </div>
+        <div class="carousel-container">
+            <div class="carousel-slide"></div>
+            <button class="carousel-button prev" type="button" aria-label="Imagen anterior">&#10094;</button>
+            <button class="carousel-button next" type="button" aria-label="Imagen siguiente">&#10095;</button>
+        </div>
+    </section>
+</main>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+<script src="js/gallery.js"></script>
+<script src="js/pozo-logic.js"></script>
+<script src="js/pozo.js"></script>
+</body>
+</html>

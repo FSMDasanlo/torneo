@@ -1,0 +1,18 @@
+.pozo-help { color: #53636b; font-size: .9em; }
+.pozo-form { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.pozo-form label { display: flex; flex-direction: column; flex: 1 1 150px; }
+.pozo-form input { width: 100%; }
+.pozo-list { padding-left: 1.5em; }
+.pozo-list li { margin: 8px 0; overflow-wrap: anywhere; }
+.pozo-list button { margin-left: 10px; }
+.pozo-courts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; }
+.pozo-court { padding: 14px; border: 1px solid #dce3e6; border-radius: 8px; background: #f7f9fb; }
+.pozo-court h3 { margin: 0 0 10px; color: #34495e; }
+.pozo-score { display: grid; grid-template-columns: minmax(0, 1fr) 65px; gap: 8px; align-items: center; margin: 8px 0; }
+.pozo-score span { overflow-wrap: anywhere; }
+.pozo-score input { width: 65px; min-width: 0; flex-grow: 0; }
+.pozo-tie-message { color: #922b21; font-size: .9em; }
+.pozo-court .pozo-result-saved, .pozo-court .pozo-result-saved:hover { background: #1b6b42; color: white; }
+.pozo-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
+.pozo-error { padding: 12px; color: #922b21; background: #fdecea; border-radius: 6px; margin-bottom: 15px; }
+button:disabled { opacity: .6; cursor: not-allowed; }

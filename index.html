@@ -131,6 +131,8 @@
             margin: 0; /* Quitamos el margen por defecto del h2 */
         }
 
+        #groupsSetup[hidden], #pozoSetup[hidden] { display: none; }
+
     </style>
 </head>
 <body>
@@ -152,7 +154,15 @@
             <input type="text" id="newTournamentName" placeholder="Nombre del nuevo torneo (ej. Torneo de Verano 2024)" autocomplete="off">
         </div>
 
-        <div class="setup-grid">
+        <div class="input-group">
+            <label for="newTournamentType">Tipo de torneo</label>
+            <select id="newTournamentType">
+                <option value="groups">Grupos y eliminatorias</option>
+                <option value="pozo">Pozo</option>
+            </select>
+        </div>
+
+        <div class="setup-grid" id="groupsSetup">
             <div class="input-group">
                 <label><i class="fas fa-list-ol"></i> Criterio de Clasificación</label>
                 <div class="radio-selector">
@@ -163,6 +173,17 @@
             <div class="input-group">
                 <label for="newTournamentSets"><i class="fas fa-layer-group"></i> Sets por Partido</label>
                 <input type="number" id="newTournamentSets" value="3" min="1" max="5" class="sets-input-main">
+            </div>
+        </div>
+
+        <div class="setup-grid" id="pozoSetup" hidden>
+            <div class="input-group">
+                <label for="pozoPairLimit">Número de parejas</label>
+                <input type="number" id="pozoPairLimit" value="12" min="2" step="1">
+            </div>
+            <div class="input-group">
+                <label for="pozoCourtCount">Número de pistas</label>
+                <input type="number" id="pozoCourtCount" value="6" min="1" step="1">
             </div>
         </div>
 
